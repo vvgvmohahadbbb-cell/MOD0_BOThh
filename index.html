@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة جواهر MODXV0 للبوتات</title>
+    <style>
+        /* التصميم الاحترافي الداكن */
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* يمنع تظليل الشاشة عند النقر السريع */
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+            border-bottom: 3px solid #0f3460;
+        }
+
+        h1, h2, h3 { margin: 10px 0; }
+        
+        .score-board {
+            font-size: 36px;
+            font-weight: bold;
+            color: #00e676;
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(0, 230, 118, 0.6);
+        }
+
+        /* زر النقر الرئيسي */
+        .clicker-btn {
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, #00d2ff 0%, #3a7bd5 100%);
+            border-radius: 50%;
+            margin: 20px auto;
+            line-height: 160px;
+            font-size: 70px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(58, 123, 213, 0.5);
+            transition: transform 0.05s ease;
+            border: 6px solid #fff;
+        }
+        
+        .clicker-btn:active {
+            transform: scale(0.90);
+            box-shadow: 0 5px 15px rgba(58, 123, 213, 0.8);
+        }
+
+        /* شبكات العرض للمتجر والخصائص */
+        .grid-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background-color: #1e1e2f;
+            border: 2px solid #2a2a40;
+            border-radius: 15px;
+            padding: 20px;
+            width: 240px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: #00d2ff; }
+        .card h3 { color: #ffeb3b; font-size: 22px; }
+        .card p { color: #b0b0c0; font-size: 15px; }
+        
+        .action-btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .action-btn:hover { background-color: #45a049; }
+        .action-btn:disabled { background-color: #444; cursor: not-allowed; color: #888; }
+        
+        /* نوافذ الانتظار والمكافآت (Modals) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 100000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .modal-box {
+            background-color: #1a1a2e;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #e94560;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .modal-text { font-size: 20px; margin-bottom: 15px; line-height: 1.6; }
+        
+        .secret-code-display { 
+            font-size: 38px; 
+            color: #00e676; 
+            letter-spacing: 3px; 
+            margin: 20px 0; 
+            font-weight: bold; 
+            border: 3px dashed #00e676; 
+            padding: 15px;
+            background: rgba(0, 230, 118, 0.1);
+            border-radius: 10px;
+        }
+        
+        .close-ad-btn, .close-reward-btn {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .close-ad-btn { display: none; /* مخفي حتى ينتهي العداد */ }
+        .close-reward-btn { background-color: #0f3460; }
+        
+        .section-title {
+            width: 100%;
+            margin: 30px 0 20px 0;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            color: #ccc;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💎 منصة MODXV0 💎</h1>
+        <p>اجمع الجواهر واحصل على أقوى البوتات لسيرفرك</p>
+    </header>
+
+    <div class="score-board">
+        الجواهر: <span id="diamondCount">0</span>
+    </div>
+
+    <div class="clicker-btn" id="mainClicker" onclick="mine()">💎</div>
+
+    <div class="grid-container">
+        <div class="section-title">⚡ خصائص تسريع التجميع ⚡</div>
+        
+        <div class="card">
+            <h3>مضاعف 2x</h3>
+            <p>يضاعف نقراتك (2 جوهرة لكل نقرة) لمدة 60 ثانية.</p>
+            <button class="action-btn" id="btn-2x" onclick="startAdForBooster('2x')">تفعيل (مشاهدة إعلان)</button>
+        </div>
+
+        <div class="card">
+            <h3>مكافأة 100 جوهرة</h3>
+            <p>احصل على 100 جوهرة فوراً تضاف لرصيدك.</p>
+            <button class="action-btn" id="btn-100" onclick="startAdForBooster('100')">استلام (مشاهدة إعلان)</button>
+        </div>
+
+        <div class="card">
+            <h3>مضاعف 3x</h3>
+            <p>يضاعف نقراتك (3 جواهر لكل نقرة) لمدة 60 ثانية.</p>
+            <button class="action-btn" id="btn-3x" onclick="startAdForBooster('3x')">تفعيل (مشاهدة إعلان)</button>
+        </div>
+    </div>
+
+    <div class="grid-container">
+        <div class="section-title">🛒 متجر البوتات 🛒</div>
+        
+        <div class="card">
+            <h3>بوت لمدة أسبوع</h3>
+            <p>السعر: 1000 جوهرة</p>
+            <button class="action-btn" onclick="buyBot('week', 1000)">شراء الآن</button>
+        </div>
+
+        <div class="card">
+            <h3>بوت لمدة 3 أسابيع</h3>
+            <p>السعر: 3000 جوهرة</p>
+            <button class="action-btn" onclick="buyBot('threeweeks', 3000)">شراء الآن</button>
+        </div>
+
+        <div class="card">
+            <h3>بوت لمدة شهر</h3>
+            <p>السعر: 4000 جوهرة</p>
+            <button class="action-btn" onclick="buyBot('month', 4000)">شراء الآن</button>
+        </div>
+    </div>
+
+    <div style="margin: 40px auto; width: 100%;">
+        <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+            <iframe data-aa='2442183' src='//acceptable.a-ads.com/2442183/?size=Adaptive' style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+        </div>
+
+    <div class="modal-overlay" id="adModal">
+        <div class="modal-box">
+            <h2 style="color: #e94560;">جاري تجهيز الخاصية...</h2>
+            <div class="modal-text">يرجى الانتظار <span id="adTimer" style="color:#00d2ff; font-weight:bold; font-size: 26px;">30</span> ثانية</div>
+            
+            <div style="width: 100%; margin: 15px auto; background: #fff; border-radius: 5px; padding: 5px;">
+                <iframe data-aa='2442183' src='//acceptable.a-ads.com/2442183/?size=Adaptive' style='border:0; padding:0; width:100%; height:100px; overflow:hidden;display: block;margin: auto'></iframe>
+            </div>
+
+            <button class="close-ad-btn" id="closeAdBtn" onclick="finishAd()">✖ إغلاق واستلام المكافأة</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="rewardModal">
+        <div class="modal-box">
+            <h2 style="color: #00e676;">🎉 اكتمل الشراء بنجاح! 🎉</h2>
+            <div class="modal-text" style="color: #fff;">احتفظ بهذا الكود:<br><span style="color:#ff9800; font-size:16px;">(صوّر الشاشة وأرسلها لي لتفعيل البوت)</span></div>
+            <div class="secret-code-display" id="secretCodeText">00000</div>
+            <button class="close-reward-btn" onclick="closeRewardModal()">✖ إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات
+        let diamonds = 0;
+        let clickPower = 1;
+        let lastClickTime = 0;
+        let currentPendingBooster = null;
+
+        // بنك الأكواد السرية 
+        const codes = {
+            week: ["19474اسبوع", "383737اسبوع", "37733اسبوع", "3733اسبوع"],
+            threeweeks: ["3131ثلاث", "2827ثلاث", "3733ثلاث", "387ثلاث", "7333ثلاث"],
+            month: ["1000شهر", "28828شهر", "37373شهر", "3737شهر", "222شهر"]
+        };
+
+        function updateDisplay() {
+            document.getElementById('diamondCount').innerText = diamonds;
+        }
+
+        // 1. نظام النقر مع الحماية من الغش (Anti-AutoClicker)
+        function mine() {
+            let now = Date.now();
+            // يجب أن يمر 80 جزء من الثانية كحد أدنى بين النقرات. هذا يبطل تطبيقات النقر الآلي السريعة.
+            if (now - lastClickTime < 80) return; 
+            
+            lastClickTime = now;
+            diamonds += clickPower;
+            updateDisplay();
+            
+            // حركة الزر عند النقر
+            let clicker = document.getElementById('mainClicker');
+            clicker.style.transform = 'scale(0.9)';
+            setTimeout(() => { clicker.style.transform = 'scale(1)'; }, 50);
+        }
+
+        // 2. نظام تشغيل الإعلان لمدة 30 ثانية
+        function startAdForBooster(boosterType) {
+            currentPendingBooster = boosterType;
+            let adModal = document.getElementById('adModal');
+            let adTimerSpan = document.getElementById('adTimer');
+            let closeBtn = document.getElementById('closeAdBtn');
+            
+            adModal.style.display = 'flex';
+            closeBtn.style.display = 'none'; // إخفاء زر الإغلاق
+            let timeLeft = 30; 
+            adTimerSpan.innerText = timeLeft;
+
+            let timerInterval = setInterval(() => {
+                timeLeft--;
+                adTimerSpan.innerText = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    adTimerSpan.innerText = "0";
+                    closeBtn.style.display = 'inline-block'; // إظهار الزر بعد 30 ثانية
+                }
+            }, 1000);
+        }
+
+        // 3. إنهاء الإعلان وتوزيع الجوائز
+        function finishAd() {
+            document.getElementById('adModal').style.display = 'none';
+            applyBooster(currentPendingBooster);
+        }
+
+        function applyBooster(type) {
+            let btn = document.getElementById(`btn-${type}`);
+            
+            // قفل الزر لمدة 3 دقائق (180 ثانية)
+            startCooldownTimer(btn, 180);
+
+            if (type === '2x') {
+                clickPower = 2;
+                setTimeout(() => { clickPower = 1; }, 60000); // العودة لـ 1 بعد 60 ثانية
+            } 
+            else if (type === '100') {
+                diamonds += 100;
+                updateDisplay();
+            } 
+            else if (type === '3x') {
+                clickPower = 3;
+                setTimeout(() => { clickPower = 1; }, 60000); // العودة لـ 1 بعد 60 ثانية
+            }
+        }
+
+        // 4. نظام الانتظار (Cooldown) لإعادة شحن الخاصية
+        function startCooldownTimer(button, seconds) {
+            button.disabled = true;
+            let timeRemaining = seconds;
+            let originalText = button.innerText.includes('تفعيل') ? 'تفعيل (مشاهدة إعلان)' : 'استلام (مشاهدة إعلان)';
+            
+            let interval = setInterval(() => {
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                button.innerText = `انتظر ${m}:${s < 10 ? '0'+s : s}`;
+                timeRemaining--;
+                
+                if (timeRemaining < 0) {
+                    clearInterval(interval);
+                    button.disabled = false;
+                    button.innerText = originalText;
+                }
+            }, 1000);
+        }
+
+        // 5. نظام الشراء من المتجر
+        function buyBot(type, cost) {
+            if (diamonds >= cost) {
+                diamonds -= cost;
+                updateDisplay();
+                
+                // سحب كود عشوائي
+                let randomCode = codes[type][Math.floor(Math.random() * codes[type].length)];
+                
+                // عرض نافذة الكود
+                document.getElementById('secretCodeText').innerText = randomCode;
+                document.getElementById('rewardModal').style.display = 'flex';
+            } else {
+                alert(`عذراً! ليس لديك جواهر كافية. تحتاج إلى ${cost} جوهرة لإتمام الشراء.`);
+            }
+        }
+
+        function closeRewardModal() {
+            document.getElementById('rewardModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
